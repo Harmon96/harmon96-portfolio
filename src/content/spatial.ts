@@ -1,5 +1,7 @@
 import { allProjects, smartGrid } from './portfolio';
 
+export const playgroundDescription = '네 개의 3D 조형물을 돌려 보고 각 조형물에 연결된 프로젝트를 읽을 수 있는 임재혁의 작업 전시입니다.';
+
 export type WorkKind = 'commerce' | 'logistics' | 'style' | 'reliability';
 
 export const spatialWorks: {
