@@ -139,7 +139,7 @@ export function ThemeDice() {
   return (
     <>
       <div className="theme-picker">
-        <button type="button" className="theme-dice" aria-label="무작위 테마로 변경"
+        <button type="button" className="theme-dice" aria-label="무작위로 테마 바꾸기"
           aria-describedby="current-portfolio-theme" aria-disabled={moving} onClick={roll}>
           <svg ref={icon} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" strokeWidth="1.6" />

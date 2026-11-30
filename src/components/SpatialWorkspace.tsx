@@ -85,14 +85,14 @@ export function SpatialWorkspace({ base }: { base: string }) {
           {spatialWorks.map(work => <i key={work.slug} data-anchor={work.slug} />)}
         </div>
       </div>
-      <canvas ref={canvas} className="spatial-stage" tabIndex={ready ? 0 : -1} aria-hidden={!ready} role="img" aria-describedby={ready ? 'workspace-keyboard-guide' : undefined} aria-label="작품을 잡아 돌려보는 전시장" data-ready="false" data-view-yaw="0" />
+      <canvas ref={canvas} className="spatial-stage" tabIndex={ready ? 0 : -1} aria-hidden={!ready} role="img" aria-describedby={ready ? 'workspace-keyboard-guide' : undefined} aria-label="3D 조형물 전시 화면" data-ready="false" data-view-yaw="0" />
       <div className="workspace-drag-guides" ref={guides} aria-hidden="true">
         {spatialWorks.map(work =>
           <i key={work.slug} className="sculpture-drag-guide" data-exhibit={work.slug} hidden />)}
       </div>
-      {ready && <span className="sr-only" id="workspace-keyboard-guide">작품을 선택한 뒤 캔버스에서 방향키로 돌릴 수 있습니다. Home 키로 작품을 처음 방향으로 돌립니다.</span>}
+      {ready && <span className="sr-only" id="workspace-keyboard-guide">작품을 고른 뒤 전시 화면에서 방향키로 돌릴 수 있습니다. Home 키를 누르면 처음 각도로 돌아갑니다.</span>}
       {ready && !selected && (
-        <p className="workspace-gesture">눌러서 보기 · 끌어서 회전</p>
+        <p className="workspace-gesture">눌러서 설명 보기 · 끌어서 돌리기</p>
       )}
       <div className="workspace-labels" ref={labels} hidden={!ready || !!selected}>
         {spatialWorks.map((item) => (

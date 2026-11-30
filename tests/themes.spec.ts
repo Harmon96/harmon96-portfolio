@@ -8,7 +8,7 @@ const toastNames: Record<ThemeId, string> = {
 };
 
 function themeButton(page: Page) {
-  return page.getByRole('button', { name: '무작위 테마로 변경', exact: true });
+  return page.getByRole('button', { name: '무작위로 테마 바꾸기', exact: true });
 }
 
 async function waitForThemeTransition(page: Page) {

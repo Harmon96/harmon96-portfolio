@@ -7,11 +7,19 @@ const commerceCases = [
 ] as const;
 
 const loginCase = ['frontend-reliability', '확장 프로그램 로그인 오류', '5초 안에 응답이 없으면'] as const;
-const singleLineDiagram = ['single-line-diagram', '전력 설비 단선결선도', '라이브러리를 비교해 JointJS를 골랐습니다'] as const;
+const singleLineDiagram = ['single-line-diagram', '전력 설비 단선결선도', '라이브러리를 비교해 JointJS'] as const;
 const smartGrid = ['smart-grid', '스마트 그리드', 'Vue 3와 Pinia'] as const;
 const homeCases = [...commerceCases, singleLineDiagram, smartGrid] as const;
 const playgroundCases = [...commerceCases, smartGrid] as const;
 const allCases = [...homeCases, loginCase] as const;
+const roleKeywords = {
+  '1688-direct-purchase': /기획.*개발.*운영/,
+  'delivery-logistics': /출고.*이동 규칙/,
+  'style-label': /검색|탐색/,
+  'frontend-reliability': /Sentry/,
+  'single-line-diagram': /라이브러리 선정/,
+  'smart-grid': /차트/,
+};
 
 // The workspace tests exercise return visits. intro.spec.ts covers first-time visitors.
 test.beforeEach(async ({ page }) => {
@@ -37,6 +45,7 @@ test('홈에서 직접 맡은 일과 경력을 읽고 Playground를 왕복한다
   await expect(page.getByRole('heading', { level: 1 })).toContainText('임재혁');
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   await expect(page.locator('canvas, [data-theme-toast], .theme-dice')).toHaveCount(0);
+  await expect(page.locator('#about')).toContainText(/전력.*직접구매.*배송/);
   const work = page.locator('#projects');
   await expect(work.getByRole('heading', { level: 3 })).toHaveText(['Super-Label', 'EIPGRID']);
   await expect(work.getByRole('heading', { level: 4 })).toHaveCount(homeCases.length);
@@ -45,6 +54,7 @@ test('홈에서 직접 맡은 일과 경력을 읽고 Playground를 왕복한다
   }
   await expect(work).not.toContainText(loginCase[1]);
   await expect(work.locator('#work-single-line-diagram')).toContainText('JointJS');
+  await expect(work.locator('#work-style-label')).toContainText(/목록.*위치/);
   await expect(work.locator('#work-smart-grid')).toContainText('전체 페이지와 차트');
   await expect(work.getByRole('link')).toHaveCount(2);
   await expect(work.getByRole('link', { name: /배송·물류 신청 서비스.*사례 읽기/ }))
@@ -55,10 +65,10 @@ test('홈에서 직접 맡은 일과 경력을 읽고 Playground를 왕복한다
   const purchase = work.getByRole('link', { name: /해외 상품 직접구매.*사례 읽기/ });
   await purchase.click();
   await expect(page.getByRole('main').getByText('Zustand')).toBeVisible();
-  await page.getByRole('link', { name: /다음 작업.*배송·물류 신청 서비스/ }).click();
+  await page.getByRole('link', { name: /다음 사례.*배송·물류 신청 서비스/ }).click();
   await expect(page).toHaveURL(new URL('projects/delivery-logistics/', baseURL).href);
   await expect(page.getByRole('heading', { level: 2, name: '입고 오류가 섞인 묶음' })).toBeVisible();
-  await page.getByRole('link', { name: /다음 작업.*의류 사입 커머스/ }).click();
+  await page.getByRole('link', { name: /작업 목록에서 보기.*의류 사입 커머스/ }).click();
   await expect(page).toHaveURL(new URL('#work-style-label', baseURL).href);
   await expect(work.getByRole('heading', { name: '의류 사입 커머스' })).toBeInViewport();
   const footer = page.getByRole('contentinfo');
@@ -87,8 +97,8 @@ test('Playground: 입체 공간의 네 작업 선택, 사례 링크와 전체 �
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto('./playground/');
   const canvas = await readyWorkspace(page);
-  await expect(page).toHaveTitle(/Playground/i);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(/Playground/i);
+  await expect(page).toHaveTitle('3D 전시 — 임재혁');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('3D 전시');
   const summary = page.locator('.workspace-detail');
   const projectList = page.getByRole('navigation', { name: '프로젝트 목록', exact: true });
   await expect(projectList.getByRole('link')).toHaveCount(4);
@@ -140,23 +150,31 @@ for (const [slug, name, excerpt] of allCases) {
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
     await expect(page.getByRole('main').getByText(excerpt)).toBeVisible();
+    const company = slug === 'smart-grid' || slug === 'single-line-diagram' ? 'EIPGRID' : 'Super-Label';
+    const header = page.getByRole('article').locator('header');
+    const fact = (label: string) => header.locator('dl > div')
+      .filter({ has: page.getByText(label, { exact: true }) }).getByRole('definition');
+    await expect(fact('소속')).toHaveText(company);
+    await expect(fact('담당 범위')).toHaveText(roleKeywords[slug]);
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.getByRole('button', { name: '테마 선택', exact: true })).toHaveCount(0);
     for (const anchor of ['scope', 'context', 'implementation', 'result']) {
       await expect(page.locator('#' + anchor)).toHaveCount(1);
     }
     if (slug === '1688-direct-purchase' || slug === 'delivery-logistics') {
+      await expect(fact('서비스 이용 가이드').getByRole('link')).toHaveAttribute('href', /^https:\/\/super-label\.com\/blog\//);
       await expect(page.locator('#implementation').getByRole('heading', { level: 2 })).toBeVisible();
       await expect(page.locator('#result').getByRole('heading', { level: 2 })).toBeVisible();
     }
     if (slug === '1688-direct-purchase') {
+      await expect(fact('출시')).toHaveText('2025년 2월');
       await expect(page.locator('#funding').getByRole('heading', { name: '위안화 상품값과 달러 충전액' })).toBeVisible();
     }
     if (slug === 'delivery-logistics') {
-      await expect(page.getByRole('link', { name: /다음 작업.*의류 사입 커머스/ }))
+      await expect(page.getByRole('link', { name: /작업 목록에서 보기.*의류 사입 커머스/ }))
         .toHaveAttribute('href', new URL(baseURL!).pathname + '#work-style-label');
     } else if (slug === 'frontend-reliability') {
-      await expect(page.getByRole('link', { name: /다음 작업/ })).toHaveCount(0);
+      await expect(page.getByRole('navigation', { name: '프로젝트 탐색' })).toHaveCount(0);
     }
     await page.getByRole('link', { name: slug === 'smart-grid' ? '전시로 돌아가기' : '주요 작업으로', exact: true }).click();
     await expect(page).toHaveURL(new URL(slug === 'smart-grid' ? 'playground/#projects' : '#projects', baseURL).href);
@@ -227,7 +245,7 @@ test('선택 상태: 빠른 작업 전환, 상세 이동 후 뒤로가기와 재
   await readyWorkspace(page);
   await expect(page.locator('.workspace-detail h2')).toHaveText('해외 상품 직접구매');
   await page.goForward();
-  await page.getByRole('link', { name: /다음 작업.*배송·물류 신청 서비스/ }).click();
+  await page.getByRole('link', { name: /전시에서 보기.*배송·물류 신청 서비스/ }).click();
   await expect(page).toHaveURL(/\/playground\/#work-delivery-logistics$/);
   await page.reload();
   await readyWorkspace(page);
@@ -414,7 +432,7 @@ test('WebGL 없이도 전시 상세를 읽고 다음 작품과 전시 목록으�
   await expect(page).toHaveURL(/\/playground\/projects\/smart-grid\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('스마트 그리드');
   await expect(page.getByRole('main').getByText('Vue 3와 Pinia')).toBeVisible();
-  await page.getByRole('link', { name: /다음 작업.*해외 상품 직접구매/ }).click();
+  await page.getByRole('link', { name: /전시에서 보기.*해외 상품 직접구매/ }).click();
   await expect(page.locator('.workspace-detail h2')).toHaveText('해외 상품 직접구매');
   await page.getByRole('link', { name: '사례 읽기', exact: true }).click();
   await page.getByRole('link', { name: '전시로 돌아가기', exact: true }).click();
@@ -453,7 +471,7 @@ test('JavaScript 없이도 홈과 전시에서 사례를 읽고 원래 목록으
   await page.locator('#projects').getByRole('link', { name: /해외 상품 직접구매.*사례 읽기/ }).click();
   await page.getByRole('link', { name: '주요 작업으로', exact: true }).press('Enter');
   await expect(page).toHaveURL(new URL('#projects', baseURL).href);
-  await page.getByRole('link', { name: 'Playground', exact: true }).click();
+  await page.getByRole('link', { name: '3D 전시', exact: true }).click();
   const list = page.getByRole('navigation', { name: '프로젝트 목록' });
   for (const [slug, name] of playgroundCases) {
     const link = list.getByRole('link', { name: name + ' 상세 보기', exact: true });
@@ -463,7 +481,7 @@ test('JavaScript 없이도 홈과 전시에서 사례를 읽고 원래 목록으
   await expect(page.getByRole('main').getByText('Zustand')).toBeVisible();
   await expect(page.locator('link[rel="canonical"]'))
     .toHaveJSProperty('href', new URL('projects/1688-direct-purchase/', baseURL).href);
-  await page.getByRole('link', { name: /다음 작업.*배송·물류 신청 서비스/ }).click();
+  await page.getByRole('link', { name: /전시에서 보기.*배송·물류 신청 서비스/ }).click();
   const delivery = list.getByRole('link', { name: '배송·물류 신청 서비스 상세 보기' });
   await expect(page).toHaveURL(new URL('playground/#work-delivery-logistics', baseURL).href);
   await expect(delivery).toBeInViewport();
@@ -482,9 +500,11 @@ test('JavaScript 없이도 홈과 전시에서 사례를 읽고 원래 목록으
 });
 
 test('올바른 정적 경로·자산·404와 깨지지 않은 앵커', async ({ page, request, baseURL }) => {
-  const response = await request.get(new URL('missing-page/', baseURL).href);
-  expect(response.status()).toBe(404);
-  expect(await response.text()).toContain('이 페이지는 찾을 수 없어요');
+  const response = await page.goto(new URL('missing-page/', baseURL).href);
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('페이지를 찾을 수 없습니다');
+  await page.getByRole('link', { name: '주요 작업 보기', exact: true }).click();
+  await expect(page).toHaveURL(new URL('#projects', baseURL).href);
   for (const path of ['./', './playground/', ...allCases.map(([slug]) => `./projects/${slug}/`)]) {
     await page.goto(path);
     expect(await page.locator('h1').count()).toBe(1);

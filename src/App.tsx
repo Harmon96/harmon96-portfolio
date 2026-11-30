@@ -20,7 +20,7 @@ export const projectRoutes = new Map([
 export function pageMetadata(path: string) {
   const project = projectRoutes.get(path)?.project;
   if (path === playgroundPath) {
-    return { title: 'Playground — 임재혁', description: playgroundDescription, canonical: playgroundPath };
+    return { title: '3D 전시 — 임재혁', description: playgroundDescription, canonical: playgroundPath };
   }
   return {
     title:
@@ -29,7 +29,9 @@ export function pageMetadata(path: string) {
         : project
           ? `${project.name} — 임재혁의 프로젝트`
           : '페이지를 찾을 수 없습니다 — 임재혁',
-    description: project?.description ?? (path === '/' ? profile.description : '주소를 확인하거나 주요 작업에서 사례를 찾아보세요.'),
+    description: project
+      ? `${project.company} · ${project.homeSummary ?? project.description}`
+      : path === '/' ? profile.description : '임재혁의 주요 작업 목록에서 프로젝트를 찾을 수 있습니다.',
     canonical: project ? projectPath(project.slug) : path === '/' ? '/' : undefined,
   };
 }
@@ -42,17 +44,17 @@ export function App({ path, base }: { path: string; base: string }) {
         <Home base={base} />
       ) : path === playgroundPath ? (
         <>
-          <h1 className="sr-only">Playground</h1>
+          <h1 className="sr-only">3D 전시</h1>
           <SpatialWorkspace base={base} />
         </>
       ) : route ? (
         <ProjectPage project={route.project} fromPlayground={route.fromPlayground} base={base} />
       ) : (
         <section className="not-found wrap">
-          <h1>이 페이지는 찾을 수 없어요.</h1>
-          <p>주소를 확인하거나 프로젝트 목록에서 다시 시작해주세요.</p>
+          <h1>페이지를 찾을 수 없습니다</h1>
+          <p>주소를 확인하거나 주요 작업 목록에서 프로젝트를 찾아보세요.</p>
           <a className="primary-link" href={`${base}#projects`}>
-            프로젝트로 돌아가기
+            주요 작업 보기
           </a>
         </section>
       )}
