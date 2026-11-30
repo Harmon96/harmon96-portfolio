@@ -9,7 +9,8 @@ export function useActiveSection(ids: readonly string[]) {
       const sections = ids
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => !!el);
-      const current = sections.filter((el) => el.getBoundingClientRect().top <= 180).at(-1);
+      const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const current = atBottom ? sections.at(-1) : sections.filter((el) => el.getBoundingClientRect().top <= 180).at(-1);
       setActive(current?.id ?? '');
     };
     const schedule = () => {

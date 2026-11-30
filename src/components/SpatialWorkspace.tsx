@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { playgroundDescription, playgroundProjects, spatialWorks } from '../content/spatial';
+import { playgroundProjects, spatialWorks } from '../content/spatial';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { hrefFor, projectPath } from '../lib/routes';
 import type { WorldController } from '../scene/world';
@@ -57,7 +57,9 @@ export function SpatialWorkspace({ base }: { base: string }) {
       returnFocus.current.focus();
       returnFocus.current = null;
     }
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape' && selected) clearSelection(); };
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && selected && !event.defaultPrevented && !document.querySelector('dialog[open]')) clearSelection();
+    };
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [selected, ready]);
@@ -75,23 +77,22 @@ export function SpatialWorkspace({ base }: { base: string }) {
   }
 
   return (
-    <section className={`workspace ${ready ? 'is-ready' : ''} ${failed ? 'is-fallback' : ''} ${selected ? 'has-selection' : ''}`} id="projects" data-mode="work" aria-label="작업 전시">
+    <section className={`workspace ${ready ? 'is-ready' : ''} ${failed ? 'is-fallback' : ''} ${selected ? 'has-selection' : ''}`} id="projects" data-mode={ready ? 'work' : undefined} aria-label="작업 전시">
       {ready && spatialWorks.map(({ slug }) => <span key={slug} id={`work-${slug}`} className="workspace-work-anchor" aria-hidden="true" />)}
       <div className="workspace-stage" aria-hidden="true">
         <div className="workspace-word">WORK</div>
         <div className="workspace-plates">
           {spatialWorks.map(work => <i key={work.slug} data-anchor={work.slug} />)}
         </div>
-        {!ready && <div className="workspace-loading-shape" />}
       </div>
-      <canvas ref={canvas} className="spatial-stage" tabIndex={ready ? 0 : -1} role="img" aria-describedby="workspace-keyboard-guide" aria-label="작품을 잡아 돌려보는 전시장" data-ready="false" data-view-yaw="0" />
+      <canvas ref={canvas} className="spatial-stage" tabIndex={ready ? 0 : -1} aria-hidden={!ready} role="img" aria-describedby={ready ? 'workspace-keyboard-guide' : undefined} aria-label="작품을 잡아 돌려보는 전시장" data-ready="false" data-view-yaw="0" />
       <div className="workspace-drag-guides" ref={guides} aria-hidden="true">
         {spatialWorks.map(work =>
           <i key={work.slug} className="sculpture-drag-guide" data-exhibit={work.slug} hidden />)}
       </div>
-      <span className="sr-only" id="workspace-keyboard-guide">작품을 선택한 뒤 캔버스에서 방향키로 돌릴 수 있습니다. Home 키로 작품을 처음 방향으로 돌립니다.</span>
+      {ready && <span className="sr-only" id="workspace-keyboard-guide">작품을 선택한 뒤 캔버스에서 방향키로 돌릴 수 있습니다. Home 키로 작품을 처음 방향으로 돌립니다.</span>}
       {ready && !selected && (
-        <p className="workspace-gesture">{playgroundDescription}</p>
+        <p className="workspace-gesture">눌러서 보기 · 끌어서 회전</p>
       )}
       <div className="workspace-labels" ref={labels} hidden={!ready || !!selected}>
         {spatialWorks.map((item) => (
@@ -112,12 +113,14 @@ export function SpatialWorkspace({ base }: { base: string }) {
           )}
         </aside>
       )}
-      <div className="workspace-bottom">
-        <nav className="workspace-direct" aria-label="프로젝트 목록">
+      <div className={ready ? 'workspace-bottom' : 'workspace-catalog'}>
+        {!ready && <h2>전시 작품</h2>}
+        <nav className={ready ? 'workspace-direct' : 'workspace-catalog-list'} aria-label="프로젝트 목록">
           {playgroundProjects.map((project) => (
             <a key={project.slug} id={ready ? `work-${project.slug}-link` : `work-${project.slug}`}
               href={ready ? `#work-${project.slug}` : hrefFor(projectPath(project.slug, 'playground'), base)}
               aria-label={`${project.name} ${ready ? '미리보기' : '상세 보기'}`}
+              aria-describedby={ready ? undefined : `catalog-summary-${project.slug}`}
               aria-current={selected === project.slug ? 'location' : undefined}
               onClick={(event) => {
                 if (!ready || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -128,6 +131,7 @@ export function SpatialWorkspace({ base }: { base: string }) {
                 }
               }}>
               {project.name}<span aria-hidden="true">→</span>
+              {!ready && <small id={`catalog-summary-${project.slug}`}>{project.homeSummary ?? project.description}</small>}
             </a>
           ))}
         </nav>

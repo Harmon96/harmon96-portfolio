@@ -49,7 +49,6 @@ html:is([data-theme='blueprint'], [data-theme='retro'], [data-theme='collage'], 
   .workspace-direct a > span { color: var(--blue-ink); }
   .workspace-back, .workspace-description { color: var(--muted); }
   .workspace-case-link { color: var(--blue-ink); border-color: currentColor; }
-  .workspace-loading-shape { border-color: var(--blue); }
   .workspace-detail {
     padding: clamp(14px, 2.2vw, 32px);
     border: var(--edge) solid var(--line);
@@ -321,7 +320,6 @@ html[data-theme='cinema'] {
     }
     .workspace-direct { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px 28px; }
     .workspace-direct a { border-top: 1px solid #715c45; justify-content: space-between; font-size: clamp(14px,1.3vw,21px); min-height: 58px; }
-    .workspace-loading-shape { top: calc(var(--film-top) + 10%); width: min(20vw,200px); height: auto; aspect-ratio: 1; }
   }
   .workspace-detail { background: #1d191cec; border-left: 3px solid #d4ab77; }
   .case-header { text-align: center; padding-block: clamp(40px,7vw,98px) 26px; }

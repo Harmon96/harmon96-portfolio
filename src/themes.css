@@ -224,7 +224,6 @@ html:is([data-theme='glass'], [data-theme='clay'], [data-theme='minimal'], [data
   .case-meta, .case-body, .case-article, .case-article section { min-width: 0; }
   .footer-links { column-gap: clamp(12px, 2vw, 26px); }
   .water-replay { color: var(--muted); }
-  .workspace-loading-shape { border-color: var(--blue); }
   ::selection { background: var(--blue); color: white; }
 }
 
@@ -489,7 +488,6 @@ html:is([data-theme='minimal'], [data-theme='type']) .workspace[data-mode='work'
   .workspace-labels { bottom: auto; }
   .workspace-stage { inset: var(--study-start) var(--frame-gutter) auto var(--index-width); height: var(--study-height); }
   .workspace-word { display: none; }
-  .workspace-loading-shape { width: 33%; min-width: 0; height: auto; min-height: 0; aspect-ratio: 1; top: 32%; left: 38%; }
   .workspace-gesture { left: auto; top: calc(var(--study-start) + 12px); right: calc(var(--frame-gutter) + 14px); }
   .workspace-bottom {
     left: var(--frame-gutter);

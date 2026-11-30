@@ -1,15 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const homeCases = [
+const commerceCases = [
   ['1688-direct-purchase', '해외 상품 직접구매', 'Zustand'],
   ['delivery-logistics', '배송·물류 신청 서비스', '같은 트래킹번호의 상품'],
   ['style-label', '의류 사입 커머스', '2026년 재구축'],
 ] as const;
 
-const loginCase = ['frontend-reliability', '확장 프로그램 로그인 오류', '5초 안에 응답하지 않으면'] as const;
+const loginCase = ['frontend-reliability', '확장 프로그램 로그인 오류', '5초 안에 응답이 없으면'] as const;
+const singleLineDiagram = ['single-line-diagram', '전력 설비 단선결선도', '라이브러리를 비교해 JointJS를 골랐습니다'] as const;
 const smartGrid = ['smart-grid', '스마트 그리드', 'Vue 3와 Pinia'] as const;
-const playgroundCases = [...homeCases, smartGrid] as const;
-const allCases = [...playgroundCases, loginCase] as const;
+const homeCases = [...commerceCases, singleLineDiagram, smartGrid] as const;
+const playgroundCases = [...commerceCases, smartGrid] as const;
+const allCases = [...homeCases, loginCase] as const;
 
 // The workspace tests exercise return visits. intro.spec.ts covers first-time visitors.
 test.beforeEach(async ({ page }) => {
@@ -36,23 +38,41 @@ test('홈에서 직접 맡은 일과 경력을 읽고 Playground를 왕복한다
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   await expect(page.locator('canvas, [data-theme-toast], .theme-dice')).toHaveCount(0);
   const work = page.locator('#projects');
+  await expect(work.getByRole('heading', { level: 3 })).toHaveText(['Super-Label', 'EIPGRID']);
+  await expect(work.getByRole('heading', { level: 4 })).toHaveCount(homeCases.length);
   for (const [slug, name] of homeCases) {
     await expect(work.locator('#work-' + slug).getByRole('heading')).toContainText(name);
   }
-  await expect(work.getByRole('link')).toHaveCount(1);
+  await expect(work).not.toContainText(loginCase[1]);
+  await expect(work.locator('#work-single-line-diagram')).toContainText('JointJS');
+  await expect(work.locator('#work-smart-grid')).toContainText('전체 페이지와 차트');
+  await expect(work.getByRole('link')).toHaveCount(2);
+  await expect(work.getByRole('link', { name: /배송·물류 신청 서비스.*사례 읽기/ }))
+    .toHaveAttribute('href', new URL('projects/delivery-logistics/', baseURL).pathname);
+  await expect(page.getByRole('main').getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', /^https:\/\/github\.com\/harmon96\/?$/i);
+  await expect(page.getByRole('main').getByRole('link', { name: /Velog/ })).toHaveAttribute('href', 'https://velog.io/@harmon/posts');
+  await expect(page.locator('main a[href="mailto:jaehyeok1584@gmail.com"]')).toBeVisible();
   const purchase = work.getByRole('link', { name: /해외 상품 직접구매.*사례 읽기/ });
   await purchase.click();
   await expect(page.getByRole('main').getByText('Zustand')).toBeVisible();
   await page.getByRole('link', { name: /다음 작업.*배송·물류 신청 서비스/ }).click();
-  await expect(page).toHaveURL(new URL('#work-delivery-logistics', baseURL).href);
-  await expect(work.getByRole('heading', { name: '배송·물류 신청 서비스' })).toBeInViewport();
-  await expect(page.locator('main')).toContainText('JointJS');
+  await expect(page).toHaveURL(new URL('projects/delivery-logistics/', baseURL).href);
+  await expect(page.getByRole('heading', { level: 2, name: '입고 오류가 섞인 묶음' })).toBeVisible();
+  await page.getByRole('link', { name: /다음 작업.*의류 사입 커머스/ }).click();
+  await expect(page).toHaveURL(new URL('#work-style-label', baseURL).href);
+  await expect(work.getByRole('heading', { name: '의류 사입 커머스' })).toBeInViewport();
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', /^https:\/\/github\.com\/harmon96\/?$/i);
   await expect(footer.getByRole('link', { name: /Velog/ })).toHaveAttribute('href', 'https://velog.io/@harmon/posts');
   await expect(footer.locator('a[href="mailto:jaehyeok1584@gmail.com"]')).toBeVisible();
 
-  await page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link', { name: /Playground/i }).click();
+  const exhibition = page.getByRole('main').getByRole('link', { name: /3D 전시 둘러보기/ });
+  await expect(exhibition).toHaveAttribute('href', new URL('playground/', baseURL).pathname);
+  await expect(work.getByRole('link', { name: /3D 전시 둘러보기/ })).toHaveCount(0);
+  await exhibition.scrollIntoViewIfNeeded();
+  await expect(exhibition.locator('img')).toBeVisible();
+  await expect.poll(() => exhibition.locator('img').evaluate(img => img instanceof HTMLImageElement && img.naturalWidth > 0)).toBe(true);
+  await exhibition.click();
   await expect(page).toHaveURL(/\/playground\/$/);
   await readyWorkspace(page);
   await expect(page.getByRole('button', { name: '테마 선택', exact: true })).toBeVisible();
@@ -87,7 +107,7 @@ test('Playground: 입체 공간의 네 작업 선택, 사례 링크와 전체 �
     await expect(summary.getByRole('heading', { name, exact: true })).toBeVisible();
     await expect(summary).toBeFocused();
     const caseLink = summary.getByRole('link', { name: '사례 읽기', exact: true });
-    if (slug === '1688-direct-purchase') {
+    if (slug === '1688-direct-purchase' || slug === 'delivery-logistics') {
       await expect(caseLink).toHaveAttribute('href', new URL('playground/projects/' + slug + '/', baseURL).pathname);
     } else {
       await expect(caseLink).toHaveCount(0);
@@ -122,8 +142,16 @@ for (const [slug, name, excerpt] of allCases) {
     await expect(page.getByRole('main').getByText(excerpt)).toBeVisible();
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.getByRole('button', { name: '테마 선택', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: '사례 목차' })).toHaveCount(0);
-    await expect(page.locator('.flow-diagram')).toHaveCount(0);
+    for (const anchor of ['scope', 'context', 'implementation', 'result']) {
+      await expect(page.locator('#' + anchor)).toHaveCount(1);
+    }
+    if (slug === '1688-direct-purchase' || slug === 'delivery-logistics') {
+      await expect(page.locator('#implementation').getByRole('heading', { level: 2 })).toBeVisible();
+      await expect(page.locator('#result').getByRole('heading', { level: 2 })).toBeVisible();
+    }
+    if (slug === '1688-direct-purchase') {
+      await expect(page.locator('#funding').getByRole('heading', { name: '위안화 상품값과 달러 충전액' })).toBeVisible();
+    }
     if (slug === 'delivery-logistics') {
       await expect(page.getByRole('link', { name: /다음 작업.*의류 사입 커머스/ }))
         .toHaveAttribute('href', new URL(baseURL!).pathname + '#work-style-label');
@@ -167,6 +195,7 @@ test('홈에서 경력 앵커로 이동하고 뒤로가기로 작업 목록에 �
   await careerLink.click();
   await expect(page).toHaveURL(/#experience$/);
   await expect(page.getByRole('heading', { name: '경력', exact: true })).toBeInViewport();
+  await expect(careerLink).toHaveAttribute('aria-current', 'location');
   await expect.poll(() => page.evaluate(() => {
     const scale = new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.reading-progress')!).transform).a;
     return Math.abs(scale - scrollY / (document.documentElement.scrollHeight - innerHeight));
@@ -375,6 +404,7 @@ test('WebGL 없이도 전시 상세를 읽고 다음 작품과 전시 목록으�
   await page.goto('./playground/');
   await expect(page.locator('.workspace')).toHaveClass(/is-fallback/);
   await expect(page.locator('.workspace-gesture')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '해외 상품 직접구매 상세 보기' })).toBeInViewport();
   for (const [slug, name] of playgroundCases) {
     const link = page.getByRole('link', { name: name + ' 상세 보기', exact: true });
     await expect(link).toBeVisible();
@@ -416,6 +446,10 @@ test('JavaScript 없이도 홈과 전시에서 사례를 읽고 원래 목록으
   const context = await browser.newContext({ javaScriptEnabled: false, viewport, isMobile, hasTouch: isMobile });
   const page = await context.newPage();
   await page.goto(baseURL!);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title());
+  const homeDescription = await page.locator('meta[name="description"]').getAttribute('content');
+  expect(homeDescription).toContain('직접구매');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', homeDescription!);
   await page.locator('#projects').getByRole('link', { name: /해외 상품 직접구매.*사례 읽기/ }).click();
   await page.getByRole('link', { name: '주요 작업으로', exact: true }).press('Enter');
   await expect(page).toHaveURL(new URL('#projects', baseURL).href);
@@ -427,6 +461,8 @@ test('JavaScript 없이도 홈과 전시에서 사례를 읽고 원래 목록으
   }
   await list.getByRole('link', { name: '해외 상품 직접구매 상세 보기' }).click();
   await expect(page.getByRole('main').getByText('Zustand')).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]'))
+    .toHaveJSProperty('href', new URL('projects/1688-direct-purchase/', baseURL).href);
   await page.getByRole('link', { name: /다음 작업.*배송·물류 신청 서비스/ }).click();
   const delivery = list.getByRole('link', { name: '배송·물류 신청 서비스 상세 보기' });
   await expect(page).toHaveURL(new URL('playground/#work-delivery-logistics', baseURL).href);

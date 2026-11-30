@@ -11,32 +11,44 @@ export function ProjectPage({ project, base, fromPlayground }: { project: Projec
   const { details } = project;
 
   return (
-    <>
-      <article className="case-header wrap" id="scope" aria-labelledby="context">
+    <div className="project-page wrap">
+      <article id="scope" aria-labelledby="context">
         <a className="back-link" href={hrefFor(listPath + '#projects', base)}>
           <Arrow direction="left" />
           {fromPlayground ? '전시로 돌아가기' : '주요 작업으로'}
         </a>
-        <h1 id="context">{project.name}</h1>
-        {/* Older shared links point to these sections even in the shortened cases. */}
-        <div id={details ? undefined : 'result'}>
-          <p className="case-description" id={details ? undefined : 'implementation'}>{project.description}</p>
-        </div>
-        {details && (
-          <>
-            <dl className="case-meta">
+        <header className="project-heading">
+          <h1 id="context">{project.name}</h1>
+          {/* Keep section bookmarks usable on the shorter, single-paragraph project notes. */}
+          <div id={details ? undefined : 'implementation'}>
+            <p className="case-description" id={details ? undefined : 'result'}>{project.description}</p>
+          </div>
+          {details && (
+            <dl className="project-facts">
               <div><dt>담당 범위</dt><dd>{project.role}</dd></div>
-              <div><dt>결과</dt><dd>{details.milestone}</dd></div>
+              {details.milestone && <div><dt>출시</dt><dd>{details.milestone}</dd></div>}
+              {details.guide && <div>
+                <dt>공개 가이드</dt>
+                <dd>
+                  <a className="project-guide" href={details.guide.href} target="_blank" rel="noreferrer">
+                    {details.guide.label}<span className="sr-only"> (새 탭)</span><Arrow direction="up-right" />
+                  </a>
+                </dd>
+              </div>}
             </dl>
-            <div className="case-note" id="implementation">
-              {details.implementation.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-              <p id="result">{details.followUp}</p>
+          )}
+        </header>
+        {details?.sections.map(section => (
+          <section className="project-section" id={section.id} key={section.id} aria-labelledby={`${section.id}-title`}>
+            <h2 id={`${section.id}-title`}>{section.title}</h2>
+            <div>
+              {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
             </div>
-          </>
-        )}
+          </section>
+        ))}
       </article>
       {next && (
-        <nav className="next-case wrap" aria-label="프로젝트 탐색">
+        <nav className="next-case" aria-label="프로젝트 탐색">
           <a href={hrefFor(
             !fromPlayground && next.details ? projectPath(next.slug) : `${listPath}#work-${next.slug}`, base,
           )}>
@@ -46,6 +58,6 @@ export function ProjectPage({ project, base, fromPlayground }: { project: Projec
           </a>
         </nav>
       )}
-    </>
+    </div>
   );
 }

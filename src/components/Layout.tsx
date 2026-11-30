@@ -20,7 +20,8 @@ export function Layout({ children, base, playground }: { children: ReactNode; ba
       </a>
       <header className={`site-header wrap ${playground ? 'workspace-header' : ''}`}>
         <a className="wordmark" href={base} aria-label="임재혁 포트폴리오 홈">
-          <span>{profile.name}{!playground && <span className="wordmark-role">Portfolio</span>}</span>
+          {!playground && <img src={hrefFor('/favicon.svg', base)} width="27" height="27" alt="" />}
+          <span>{profile.name}</span>
         </a>
         <div className="header-actions">
           <nav aria-label="주요 메뉴">

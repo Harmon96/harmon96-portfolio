@@ -150,7 +150,7 @@ test('320px에서 WebGL을 쓸 수 없어도 모든 테마의 프로젝트 목�
     playgroundThemes.push(theme!);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await expect(list.getByRole('link')).toHaveCount(4);
-    await expect(link).toBeVisible();
+    await expect(link).toBeInViewport();
     await expect(themeButton(page)).toBeInViewport();
   }
   expect(playgroundThemes.sort()).toEqual([...themes].sort());

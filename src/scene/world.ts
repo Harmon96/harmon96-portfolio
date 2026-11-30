@@ -22,6 +22,14 @@ type Exhibit = { id: string; sculpture: Sculpture; position: THREE.Vector3; scal
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const modelRadius = 1.4;
 
+// Finish subpixel travel before reporting the scene as settled.
+function moveTowards(current: THREE.Vector3, goal: THREE.Vector3, ease: number) {
+  current.lerp(goal, ease);
+  if (current.distanceToSquared(goal) > .002 ** 2) return true;
+  current.copy(goal);
+  return false;
+}
+
 export function createWorld(options: Options): WorldController {
   const { canvas, labels, guides } = options;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -319,17 +327,18 @@ export function createWorld(options: Options): WorldController {
       }
       const desired = selected && selected !== e.id ? 0 : e.scale;
       const scale = THREE.MathUtils.lerp(e.sculpture.group.scale.x, desired, ease);
-      e.sculpture.group.scale.setScalar(Math.max(.001, scale));
+      const scaling = Math.abs(scale - desired) > .001;
+      e.sculpture.group.scale.setScalar(Math.max(.001, scaling ? scale : desired));
       e.sculpture.group.visible = scale > .008;
       const position = e.position.clone();
       if (selected && selected !== e.id) position.z -= 2;
-      e.sculpture.group.position.lerp(position, ease);
+      const moving = moveTowards(e.sculpture.group.position, position, ease);
       e.sculpture.update(hover === e.id ? 1 : 0);
-      if (Math.abs(scale - desired) > .001 || e.sculpture.group.position.distanceTo(position) > .002) unsettled = true;
+      if (scaling || moving) unsettled = true;
     }
     updateCameraGoal();
-    camera.position.lerp(goalCamera, ease);
-    target.lerp(goalTarget, ease);
+    const cameraMoving = moveTowards(camera.position, goalCamera, ease);
+    const targetMoving = moveTowards(target, goalTarget, ease);
     camera.lookAt(target);
     camera.updateMatrixWorld();
     try { renderer.render(scene, camera); }
@@ -341,7 +350,7 @@ export function createWorld(options: Options): WorldController {
     canvas.dataset.selected = selected ?? '';
     if (!entered) { entered = true; canvas.dataset.ready = 'true'; }
     if (assembly === 1) assemblyStart = null;
-    const moving = (leaving !== null && departure < 1) || assemblyStart !== null || camera.position.distanceTo(goalCamera) > .002 || target.distanceTo(goalTarget) > .002 || unsettled;
+    const moving = (leaving !== null && departure < 1) || assemblyStart !== null || cameraMoving || targetMoving || unsettled;
     canvas.dataset.settled = String(!moving && !pointer?.moved);
     if (moving) invalidate();
   }

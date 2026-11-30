@@ -13,6 +13,7 @@ import './theme-picker.css';
 import './typography.css';
 import './rotation.css';
 import './portfolio-home.css';
+import './project-page.css';
 
 const base = import.meta.env.BASE_URL;
 const path = localPath(window.location.pathname, base);
