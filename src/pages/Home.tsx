@@ -1,4 +1,5 @@
 import { Arrow } from '../components/Arrow';
+import { ProfileLinks } from '../components/ProfileLinks';
 import { homeProjects, profile } from '../content/portfolio';
 import { hrefFor, playgroundPath, projectPath } from '../lib/routes';
 
@@ -10,14 +11,9 @@ export function Home({ base }: { base: string }) {
           <h1 id="profile-name">{profile.name}</h1>
           <p className="portfolio-role">{profile.role}</p>
         </div>
+        <p className="portfolio-intro">{profile.intro}</p>
         <div className="portfolio-links">
-          {profile.links.map(({ label, href }) => (
-            <a key={href} href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
-              {href.startsWith('mailto:') ? href.slice(7) : label}
-              <span className="sr-only">{href.startsWith('mailto:') ? ' (메일 작성)' : ' (새 탭)'}</span>
-              <Arrow direction="up-right" />
-            </a>
-          ))}
+          <ProfileLinks />
         </div>
         <a className="portfolio-exhibit" href={hrefFor(playgroundPath, base)}>
           <img src={hrefFor('/images/playground-knot.webp', base)} width="508" height="573" alt="" />

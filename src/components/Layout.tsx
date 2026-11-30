@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { profile } from '../content/portfolio';
 import { Arrow } from './Arrow';
+import { ProfileLinks } from './ProfileLinks';
 import { hrefFor, playgroundPath } from '../lib/routes';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { PageEffects } from './PageEffects';
@@ -31,7 +32,7 @@ export function Layout({ children, base, playground }: { children: ReactNode; ba
               <>
                 <a aria-current={active === 'experience' ? 'location' : undefined}
                   href={hrefFor('/#experience', base)}>경력</a>
-                <a href={hrefFor(playgroundPath, base)} lang="en">Playground</a>
+                <a href={hrefFor(playgroundPath, base)}>3D 전시</a>
               </>
             )}
           </nav>
@@ -49,15 +50,7 @@ export function Layout({ children, base, playground }: { children: ReactNode; ba
           </a>
         </div>
         <div className="footer-links">
-          {profile.links
-            .filter((link) => link.href.trim())
-            .map((link) => (
-              <a key={link.label} href={link.href} target={link.href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
-                {link.label}
-                <span className="sr-only">{link.href.startsWith('mailto:') ? ' (메일 작성)' : ' (새 탭)'}</span>
-                <Arrow direction="up-right" />
-              </a>
-            ))}
+          <ProfileLinks />
           {playground && <WaterIntro />}
           <a href="#main">
             맨 위로

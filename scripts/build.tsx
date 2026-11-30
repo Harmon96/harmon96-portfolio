@@ -8,7 +8,7 @@ import { hrefFor, normalizeBase, playgroundPath } from '../src/lib/routes';
 const base = normalizeBase(process.env.PORTFOLIO_BASE_PATH ?? '/');
 const siteOrigin = 'https://harmon96.github.io';
 const coverUrl = new URL(hrefFor('/images/portfolio-cover.jpg', base), siteOrigin).href;
-const coverAlt = '임재혁, 프론트엔드 개발자. 오른쪽에 파란 매듭 조형물이 있다.';
+const coverAlt = '프론트엔드 개발자 임재혁의 이름과 파란 매듭 조형물';
 await build({ base });
 const template = await readFile('dist/index.html', 'utf8');
 const marker = '<div id="root"></div>';

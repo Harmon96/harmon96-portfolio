@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const storageKey = 'harmon96-portfolio:theme:v1';
-const dice = (page: Page) => page.getByRole('button', { name: '무작위 테마로 변경', exact: true });
+const dice = (page: Page) => page.getByRole('button', { name: '무작위로 테마 바꾸기', exact: true });
 const toggle = (page: Page) => page.getByRole('button', { name: '테마 선택', exact: true });
 const menu = (page: Page) => page.getByRole('menu', { name: '테마 선택', exact: true });
 

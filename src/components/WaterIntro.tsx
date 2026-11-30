@@ -148,7 +148,7 @@ export function WaterIntro() {
             {drops.map((drop, index) => <CharacterRing key={index} drop={drop} final={index === 2} />)}
           </button>
           <span className="water-signature" aria-hidden="true">임재혁 <span>Portfolio</span></span>
-          <button className="water-skip" type="button" onClick={enter}>건너뛰기 <span aria-hidden="true">↗</span></button>
+          <button className="water-skip" type="button" onClick={enter}>전시 바로 보기 <span aria-hidden="true">↗</span></button>
           <div className="water-prompt">
             <h2 id="water-title">물방울을 세 번 떨어뜨려 주세요</h2>
             <p lang="en">Touch the water three times to enter.</p>
@@ -156,7 +156,9 @@ export function WaterIntro() {
               {[1, 2, 3].map((n) => <i key={n} data-filled={drops.length >= n} />)}
             </div>
           </div>
-          <p id="water-progress" className="sr-only" aria-live="polite">물방울 세 개 중 {drops.length}개</p>
+          <p id="water-progress" className="sr-only" aria-live="polite">
+            {drops.length === 3 ? '전시로 들어갑니다.' : `입장까지 ${3 - drops.length}번 남았습니다.`}
+          </p>
         </dialog>
       )}
     </>

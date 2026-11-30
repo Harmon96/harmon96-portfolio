@@ -35,7 +35,7 @@
 .project-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px clamp(32px, 6vw, 80px);
+  gap: 14px clamp(24px, 3vw, 44px);
   margin: clamp(22px, 3vw, 32px) 0 0;
 }
 
@@ -102,6 +102,19 @@
 }
 
 @media (max-width: 700px) {
+  .project-facts {
+    display: grid;
+    gap: 10px;
+  }
+
+  .project-facts > div {
+    display: grid;
+    grid-template-columns: 6.8em minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 8px;
+  }
+
+  .project-facts dd { margin-top: 0; }
   .project-section {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
