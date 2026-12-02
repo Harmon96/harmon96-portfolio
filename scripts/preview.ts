@@ -21,6 +21,7 @@ const mime: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.woff2': 'font/woff2',
 };
 
@@ -47,10 +48,30 @@ createServer(async (request, response) => {
       file = resolve(file, 'index.html');
     }
     const data = await readFile(file);
-    response.writeHead(200, {
-      'Content-Type': mime[extname(file)] ?? 'application/octet-stream',
+    const extension = extname(file);
+    const headers: Record<string, string | number> = {
+      'Content-Type': mime[extension] ?? 'application/octet-stream',
       'Cache-Control': 'no-cache',
-    });
+      'Content-Length': data.length,
+    };
+    if (extension === '.mp4') {
+      // WebKit probes media with a two-byte request before starting playback.
+      headers['Accept-Ranges'] = 'bytes';
+      const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.range ?? '');
+      if (request.method === 'GET' && range && (range[1] || range[2])) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, data.length - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), data.length - 1) : data.length - 1;
+        if (start > end) {
+          response.writeHead(416, { 'Content-Range': `bytes */${data.length}`, 'Content-Length': 0 }).end();
+          return;
+        }
+        headers['Content-Range'] = `bytes ${start}-${end}/${data.length}`;
+        headers['Content-Length'] = end - start + 1;
+        response.writeHead(206, headers).end(data.subarray(start, end + 1));
+        return;
+      }
+    }
+    response.writeHead(200, headers);
     response.end(request.method === 'HEAD' ? undefined : data);
   } catch {
     const page = await readFile(resolve(root, '404.html'));

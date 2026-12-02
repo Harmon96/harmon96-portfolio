@@ -23,7 +23,10 @@ const roleKeywords = {
 
 // The workspace tests exercise return visits. intro.spec.ts covers first-time visitors.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('harmon96-portfolio:intro-seen:v1', '1'));
+  await page.addInitScript(() => {
+    localStorage.setItem('harmon96-portfolio:intro-seen:v1', '1');
+    sessionStorage.setItem('harmon96-portfolio:home-opening:v1', '1');
+  });
 });
 
 async function readyWorkspace(page: Page) {
@@ -47,6 +50,8 @@ test('홈에서 직접 맡은 일과 경력을 읽고 Playground를 왕복한다
   await expect(page.locator('canvas, [data-theme-toast], .theme-dice')).toHaveCount(0);
   await expect(page.locator('#about')).toContainText(/전력.*직접구매.*배송/);
   const work = page.locator('#projects');
+  await page.getByRole('link', { name: '주요 작업 보기', exact: true }).click();
+  await expect(work.getByRole('heading', { name: '주요 작업', exact: true })).toBeInViewport();
   await expect(work.getByRole('heading', { level: 3 })).toHaveText(['Super-Label', 'EIPGRID']);
   await expect(work.getByRole('heading', { level: 4 })).toHaveCount(homeCases.length);
   for (const [slug, name] of homeCases) {
@@ -64,9 +69,11 @@ test('홈에서 직접 맡은 일과 경력을 읽고 Playground를 왕복한다
   await expect(page.locator('main a[href="mailto:jaehyeok1584@gmail.com"]')).toBeVisible();
   const purchase = work.getByRole('link', { name: /해외 상품 직접구매.*사례 읽기/ });
   await purchase.click();
+  await expect(page.getByRole('img', { name: /위안화 상품값을 달러 충전액/ })).toBeVisible();
   await expect(page.getByRole('main').getByText('Zustand')).toBeVisible();
   await page.getByRole('link', { name: /다음 사례.*배송·물류 신청 서비스/ }).click();
   await expect(page).toHaveURL(new URL('projects/delivery-logistics/', baseURL).href);
+  await expect(page.getByRole('img', { name: /트래킹번호가 같은 두 상품/ })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '입고 오류가 섞인 묶음' })).toBeVisible();
   await page.getByRole('link', { name: /작업 목록에서 보기.*의류 사입 커머스/ }).click();
   await expect(page).toHaveURL(new URL('#work-style-label', baseURL).href);
