@@ -7,10 +7,11 @@ import { useActiveSection } from '../hooks/useActiveSection';
 import { PageEffects } from './PageEffects';
 import { WaterIntro } from './WaterIntro';
 import { ThemeDice } from './ThemeDice';
+import { PortfolioOpening } from './PortfolioOpening';
 
 const homeSections = ['projects', 'experience'];
 
-export function Layout({ children, base, playground }: { children: ReactNode; base: string; playground: boolean }) {
+export function Layout({ children, base, playground, home }: { children: ReactNode; base: string; playground: boolean; home: boolean }) {
   const current = useActiveSection(homeSections);
   const active = playground ? 'projects' : current;
   return (
@@ -43,11 +44,12 @@ export function Layout({ children, base, playground }: { children: ReactNode; ba
         {children}
       </main>
       <footer className="site-footer wrap">
-        <div>
+        <div className="footer-identity">
           <a className="footer-name" href={base}>
             {profile.name}
             <span className="mono"> / {profile.role}</span>
           </a>
+          {home && <PortfolioOpening base={base} />}
         </div>
         <div className="footer-links">
           <ProfileLinks />

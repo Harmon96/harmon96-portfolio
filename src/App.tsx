@@ -39,7 +39,7 @@ export function pageMetadata(path: string) {
 export function App({ path, base }: { path: string; base: string }) {
   const route = projectRoutes.get(path);
   return (
-    <Layout base={base} playground={path === playgroundPath}>
+    <Layout base={base} playground={path === playgroundPath} home={path === '/'}>
       {path === '/' ? (
         <Home base={base} />
       ) : path === playgroundPath ? (

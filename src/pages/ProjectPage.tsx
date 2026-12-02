@@ -1,6 +1,7 @@
 import { playgroundProjects } from '../content/spatial';
 import { homeProjects, type Project } from '../content/portfolio';
 import { Arrow } from '../components/Arrow';
+import { CasePreview } from '../components/CasePreview';
 import { hrefFor, playgroundPath, projectPath } from '../lib/routes';
 
 export function ProjectPage({ project, base, fromPlayground }: { project: Project; base: string; fromPlayground: boolean }) {
@@ -19,11 +20,14 @@ export function ProjectPage({ project, base, fromPlayground }: { project: Projec
           {fromPlayground ? '전시로 돌아가기' : '주요 작업으로'}
         </a>
         <header className="project-heading">
-          <h1 id="context">{project.name}</h1>
-          {/* Keep section bookmarks usable on the shorter, single-paragraph project notes. */}
-          <div id={details ? undefined : 'implementation'}>
-            <p className="case-description" id={details ? undefined : 'result'}>{project.description}</p>
+          <div className="project-opening">
+            <h1 id="context">{project.name}</h1>
+            {/* Keep section bookmarks usable on the shorter, single-paragraph project notes. */}
+            <div id={details ? undefined : 'implementation'}>
+              <p className="case-description" id={details ? undefined : 'result'}>{project.description}</p>
+            </div>
           </div>
+          <CasePreview slug={project.slug} />
           <dl className="project-facts">
             <div><dt>소속</dt><dd>{project.company}</dd></div>
             <div><dt>담당 범위</dt><dd>{project.role}</dd></div>

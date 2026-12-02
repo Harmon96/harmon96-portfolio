@@ -1,7 +1,82 @@
 import { expect, test } from '@playwright/test';
 
+const openingName = '포트폴리오 오프닝';
+const replayName = '오프닝 다시 보기';
+const openingFilm = /\/media\/portfolio-opening(?:-portrait)?\.mp4$/;
+
+test('첫 방문 방향에 맞는 영상이 회전 후에도 끝까지 재생되고 같은 세션에서는 다시 열리지 않는다', async ({ page, baseURL, viewport }) => {
+  const { width, height } = viewport!;
+  const filmPath = height > width ? 'media/portfolio-opening-portrait.mp4' : 'media/portfolio-opening.mp4';
+  const filmURL = new URL(filmPath, baseURL);
+  const probe = await page.request.get(filmURL.href, { headers: { Range: 'bytes=0-1' } });
+  expect(probe.status()).toBe(206);
+  expect(probe.headers()['content-range']).toMatch(/^bytes 0-1\/\d+$/);
+  expect(await probe.body()).toHaveLength(2);
+  const requests = new Set<string>();
+  page.on('request', request => { if (openingFilm.test(request.url())) requests.add(request.url()); });
+  await page.addInitScript(() => {
+    document.addEventListener('ended', event => {
+      if (event.target instanceof HTMLVideoElement) performance.mark('opening-ended');
+    }, true);
+  });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  const opening = page.getByRole('dialog', { name: openingName });
+  await expect(opening.getByRole('button', { name: '건너뛰기' })).toBeFocused();
+  await expect(opening.locator('video')).toHaveAttribute('src', filmURL.pathname);
+  await page.setViewportSize({ width: height, height: width });
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByName('opening-ended').length),
+    { timeout: 15_000 }).toBe(1);
+  await expect(opening).toBeHidden();
+  expect([...requests]).toEqual([filmURL.href]);
+  await page.setViewportSize({ width, height });
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+
+  requests.clear();
+  await page.reload();
+  await expect(page.getByRole('button', { name: replayName })).toBeAttached();
+  await expect(opening).toBeHidden();
+  expect(requests.size).toBe(0);
+});
+
+test('오프닝을 바로 건너뛰고 푸터에서 다시 연 뒤 Escape로 닫는다', async ({ page }) => {
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  const opening = page.getByRole('dialog', { name: openingName });
+  await opening.getByRole('button', { name: '건너뛰기' }).click();
+  await expect(opening).toBeHidden();
+  const replay = page.getByRole('contentinfo').getByRole('button', { name: replayName });
+  await replay.click();
+  await expect(opening.getByRole('button', { name: '건너뛰기' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(opening).toBeHidden();
+  await expect(replay).toBeFocused();
+});
+
+for (const entry of ['동작 줄이기', '작업 북마크'] as const) {
+  test(entry + '로 들어오면 홈 영상 요청 없이 작업 목록을 읽는다', async ({ page }) => {
+    let filmRequests = 0;
+    page.on('request', request => { if (openingFilm.test(request.url())) filmRequests++; });
+    if (entry === '동작 줄이기') await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(entry === '동작 줄이기' ? './' : './#projects');
+    await expect(page.getByRole('button', { name: replayName })).toBeAttached();
+    await expect(page.getByRole('dialog', { name: openingName })).toBeHidden();
+    if (entry === '동작 줄이기') await page.getByRole('link', { name: '주요 작업 보기', exact: true }).click();
+    await expect(page.locator('#projects')).toBeInViewport();
+    expect(filmRequests).toBe(0);
+  });
+}
+
+test('오프닝 영상을 받지 못해도 주요 작업으로 이동할 수 있다', async ({ page }) => {
+  await page.route(openingFilm, route => route.abort('failed'));
+  const failed = page.waitForEvent('requestfailed', request => openingFilm.test(request.url()));
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await failed;
+  await expect(page.getByRole('dialog', { name: openingName })).toBeHidden();
+  await page.getByRole('link', { name: '주요 작업 보기', exact: true }).click();
+  await expect(page.locator('#projects')).toBeInViewport();
+});
+
 test('첫 방문에 세 번 물방울을 떨어뜨리면 전시장이 열리고 재방문은 바로 진입한다', async ({ page, isMobile }) => {
-  await page.goto('./');
+  await page.goto('./#projects');
   await expect(page.locator('#projects')).toBeVisible();
   await expect(page.locator('.water-intro, canvas')).toHaveCount(0);
   await page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link', { name: '3D 전시', exact: true }).click();
