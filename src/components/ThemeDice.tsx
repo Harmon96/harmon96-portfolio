@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { applyTheme, drawTheme, readThemeDeck, selectTheme, storeThemeDeck, themeIds, themeNames, type ThemeDeck, type ThemeId } from '../lib/theme';
 import { transitionTheme } from '../lib/themeTransition';
 
-const toastDuration = 2200;
 function focusOption(menu: HTMLElement, item: HTMLButtonElement) {
   item.focus({ preventScroll: true });
   const bounds = menu.getBoundingClientRect();
   const option = item.getBoundingClientRect();
-  if (option.bottom > bounds.bottom) menu.scrollTop += option.bottom - bounds.bottom;
-  if (option.top < bounds.top) menu.scrollTop -= bounds.top - option.top;
+  const top = bounds.top + menu.clientTop;
+  const bottom = top + menu.clientHeight;
+  if (option.bottom > bottom) menu.scrollTop += option.bottom - bottom;
+  if (option.top < top) menu.scrollTop -= top - option.top;
 }
 
 export function ThemeDice() {
@@ -18,16 +19,14 @@ export function ThemeDice() {
   const menu = useRef<HTMLDivElement>(null);
   const icon = useRef<SVGSVGElement>(null);
   const [theme, setTheme] = useState<ThemeId | null>(null);
-  const [toastTheme, setToastTheme] = useState<ThemeId | null>(null);
   const [moving, setMoving] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     function restore() {
-      setToastTheme(null);
       setOpen(false);
       deck.current = readThemeDeck();
-      if (document.documentElement.dataset.theme !== deck.current.theme) applyTheme(deck.current.theme, false);
+      applyTheme(deck.current.theme, false);
       setTheme(deck.current.theme);
     }
     function onPageShow(event: PageTransitionEvent) {
@@ -44,12 +43,6 @@ export function ThemeDice() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!toastTheme) return;
-    const timer = window.setTimeout(() => setToastTheme(null), toastDuration);
-    return () => window.clearTimeout(timer);
-  }, [toastTheme]);
-
   function closeMenu(restoreFocus: boolean) {
     if (restoreFocus) toggle.current?.focus({ preventScroll: true });
     setOpen(false);
@@ -57,7 +50,6 @@ export function ThemeDice() {
 
   function openMenu() {
     if (operation.current) return;
-    setToastTheme(null);
     setOpen(true);
   }
 
@@ -103,7 +95,6 @@ export function ThemeDice() {
         storeThemeDeck(next);
         applyTheme(next.theme, animate);
         setTheme(next.theme);
-        setToastTheme(next.theme);
       }, controller.signal);
     } finally {
       operation.current = null;
@@ -134,13 +125,13 @@ export function ThemeDice() {
     focusOption(list, items[next]);
   }
 
-  if (!theme) return null;
-  const currentTheme = `현재 ${themeNames[theme]} 테마`;
+  const themeDescriptionId = theme ? 'current-portfolio-theme' : undefined;
   return (
     <>
-      <div className="theme-picker">
+      <div className="theme-picker" inert={!theme}>
         <button type="button" className="theme-dice" aria-label="무작위로 테마 바꾸기"
-          aria-describedby="current-portfolio-theme" aria-disabled={moving} onClick={roll}>
+          title="무작위로 테마 바꾸기"
+          aria-describedby={themeDescriptionId} aria-disabled={moving} onClick={roll}>
           <svg ref={icon} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" strokeWidth="1.6" />
             <g fill="currentColor">
@@ -152,12 +143,16 @@ export function ThemeDice() {
         </button>
         <button type="button" ref={toggle} className="theme-picker-toggle" aria-label="테마 선택"
           aria-haspopup="menu" aria-expanded={open} aria-controls={open ? 'portfolio-theme-menu' : undefined}
-          aria-describedby="current-portfolio-theme" aria-disabled={moving}
+          aria-describedby={themeDescriptionId} aria-disabled={moving}
           onClick={() => open ? closeMenu(true) : openMenu()}
           onKeyDown={event => {
             if (event.key === 'ArrowDown') { event.preventDefault(); openMenu(); }
           }}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <span className="theme-picker-label" aria-hidden="true">
+            <strong>테마</strong>
+            <span className="theme-picker-current">{themeNames[theme ?? 'spatial']}</span>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
@@ -175,13 +170,7 @@ export function ThemeDice() {
           </div>
         )}
       </div>
-      <span id="current-portfolio-theme" className="sr-only" role="status">{currentTheme}</span>
-      {toastTheme && (
-        <span key={toastTheme} className="theme-toast" data-theme-toast="" data-theme={toastTheme}
-          style={{ animationDuration: `${toastDuration}ms` }} aria-hidden="true">
-          {themeNames[toastTheme]} 테마
-        </span>
-      )}
+      {theme && <span id={themeDescriptionId} className="sr-only" role="status">현재 {themeNames[theme]} 테마</span>}
     </>
   );
 }

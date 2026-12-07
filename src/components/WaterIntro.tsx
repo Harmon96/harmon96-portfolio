@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { homeWaterIntroKey } from '../lib/opening';
 
-const seenKey = 'harmon96-portfolio:intro-seen:v1';
 type Drop = { x: number; y: number };
+type IntroMode = 'entry' | 'replay';
 
 function LakeReflections() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -66,48 +67,72 @@ function CharacterRing({ drop, final }: { drop: Drop; final: boolean }) {
 
 export function WaterIntro() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const replayButton = useRef<HTMLButtonElement>(null);
+  const replayScroll = useRef(0);
   const trail = useRef<HTMLSpanElement>(null);
   const lastMark = useRef({ x: 0, y: 0, at: -Infinity });
   const [available, setAvailable] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<IntroMode | null>(null);
   const [drops, setDrops] = useState<Drop[]>([]);
   const reducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (typeof HTMLDialogElement === 'undefined' || typeof HTMLDialogElement.prototype.showModal !== 'function') return;
-    setAvailable(true);
-    try {
-      if (!location.hash && !localStorage.getItem(seenKey)) setOpen(true);
-    } catch {
-      // Storage may be disabled. The replay control still works.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function') {
+      setAvailable(true);
+      if (Number(root.dataset.openingPending) > performance.now() && !location.hash && window.scrollY === 0) {
+        setMode('entry');
+      }
     }
+    delete root.dataset.openingPending;
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = dialog.current;
-    if (!open || !node) return;
+    if (!mode || !node) return;
     node.showModal();
-    return () => node.close();
-  }, [open]);
-
-  const enter = useCallback(() => {
-    dialog.current?.close();
-    setOpen(false);
-    setDrops([]);
     try {
-      localStorage.setItem(seenKey, '1');
+      sessionStorage.setItem(homeWaterIntroKey, '1');
     } catch {
-      // Entering the gallery does not depend on storage.
+      // Replay still works without browser storage.
     }
-    document.getElementById('main')?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
+    return () => node.close();
+  }, [mode]);
+
+  const close = useCallback((restorePosition = true) => {
+    dialog.current?.close();
+    setMode(null);
+    setDrops([]);
+    if (!restorePosition) return;
+    if (mode === 'replay') {
+      replayButton.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: replayScroll.current, behavior: 'instant' });
+    } else {
+      document.getElementById('main')?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    if (!mode) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotionChange = () => { if (motion.matches) close(); };
+    const dismiss = () => close(false);
+    motion.addEventListener('change', onMotionChange);
+    window.addEventListener('hashchange', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    return () => {
+      motion.removeEventListener('change', onMotionChange);
+      window.removeEventListener('hashchange', dismiss);
+      window.removeEventListener('pagehide', dismiss);
+    };
+  }, [close, mode]);
 
   useEffect(() => {
     if (drops.length !== 3) return;
-    const timer = window.setTimeout(enter, reducedMotion ? 0 : 1050);
+    const timer = window.setTimeout(close, reducedMotion ? 0 : 1050);
     return () => window.clearTimeout(timer);
-  }, [drops.length, reducedMotion, enter]);
+  }, [close, drops.length, reducedMotion]);
 
   // Sample pointer travel without rerendering the intro on every mouse movement.
   function traceWater(event: PointerEvent<HTMLButtonElement>) {
@@ -136,29 +161,33 @@ export function WaterIntro() {
   }
 
   if (!available) return null;
+  const replay = mode === 'replay';
+  const progress = drops.length === 3
+    ? replay ? '인트로를 닫습니다.' : '본문으로 이동합니다.'
+    : `${3 - drops.length}번 남았습니다.`;
   return (
     <>
-      <button className="water-replay" type="button" onClick={() => setOpen(true)}>인트로 다시 보기</button>
-      {open && (
+      <button className="opening-replay" ref={replayButton} type="button" onClick={() => {
+        replayScroll.current = window.scrollY;
+        setMode('replay');
+      }}>물방울 인트로 다시 보기</button>
+      {mode && (
         <dialog className="water-intro" ref={dialog} data-lenis-prevent data-entering={drops.length === 3}
-          aria-labelledby="water-title" onCancel={(event) => { event.preventDefault(); enter(); }}>
+          aria-labelledby="water-title" onCancel={(event) => { event.preventDefault(); close(); }}>
           <LakeReflections />
           <button className="water-surface" type="button" aria-label="물방울 떨어뜨리기" aria-describedby="water-progress" onPointerMove={traceWater} onClick={ripple}>
             {!reducedMotion && drops.length < 3 && <span className="water-trail" ref={trail} aria-hidden="true" />}
             {drops.map((drop, index) => <CharacterRing key={index} drop={drop} final={index === 2} />)}
           </button>
-          <span className="water-signature" aria-hidden="true">임재혁 <span>Portfolio</span></span>
-          <button className="water-skip" type="button" onClick={enter}>전시 바로 보기 <span aria-hidden="true">↗</span></button>
+          <span className="water-signature" aria-hidden="true">임재혁</span>
+          <button className="water-skip" type="button" onClick={() => close()}>{replay ? '닫기' : '본문 바로 보기'}</button>
           <div className="water-prompt">
-            <h2 id="water-title">물방울을 세 번 떨어뜨려 주세요</h2>
-            <p lang="en">Touch the water three times to enter.</p>
+            <h2 id="water-title">화면을 세 번 눌러 주세요</h2>
+            <p id="water-progress" aria-live="polite">{progress}</p>
             <div className="water-count" aria-hidden="true">
               {[1, 2, 3].map((n) => <i key={n} data-filled={drops.length >= n} />)}
             </div>
           </div>
-          <p id="water-progress" className="sr-only" aria-live="polite">
-            {drops.length === 3 ? '전시로 들어갑니다.' : `입장까지 ${3 - drops.length}번 남았습니다.`}
-          </p>
         </dialog>
       )}
     </>

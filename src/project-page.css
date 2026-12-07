@@ -1,7 +1,7 @@
 @import './components/case-preview.css';
 
 .project-page {
-  padding-block: clamp(22px, 3vw, 44px) clamp(46px, 6vw, 88px);
+  padding-block: clamp(14px, 2.2vw, 30px) clamp(36px, 5vw, 72px);
 }
 
 .project-page .back-link {
@@ -15,18 +15,12 @@
 
 .project-heading {
   display: grid;
-  align-items: center;
-  row-gap: clamp(24px, 3vw, 46px);
-  padding-block: clamp(24px, 4.5vw, 68px) clamp(28px, 4vw, 54px);
-}
-
-.project-heading:has(.case-preview) {
-  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
-  column-gap: clamp(32px, 5.5vw, 84px);
+  row-gap: clamp(18px, 2.4vw, 30px);
+  padding-block: clamp(14px, 2.4vw, 34px) clamp(19px, 2.7vw, 36px);
 }
 
 .project-heading h1 {
-  font-size: clamp(38px, 4.8vw, 73px);
+  font-size: clamp(34px, 4.2vw, 64px);
   font-weight: 600;
   line-height: 1.13;
   letter-spacing: -.065em;
@@ -34,13 +28,19 @@
   text-wrap: balance;
 }
 
-.project-heading .case-description {
-  max-width: 37em;
-  margin-top: clamp(16px, 1.8vw, 26px);
-  font-size: clamp(17px, 1.6vw, 21px);
+.project-heading .case-description, .case-decision {
+  max-width: 43em;
+  margin-top: clamp(11px, 1.2vw, 18px);
+  font-size: clamp(16px, 1.45vw, 20px);
   line-height: 1.65;
   letter-spacing: -.025em;
 }
+.case-decision {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--blue-ink);
+  font-weight: 600;
+}
+.case-decision + div .case-description { color: var(--muted); }
 
 .project-facts {
   grid-column: 1 / -1;
@@ -76,8 +76,8 @@
 .project-section {
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.7fr);
-  gap: clamp(28px, 5vw, 76px);
-  padding-block: clamp(32px, 4.5vw, 66px);
+  gap: clamp(20px, 4vw, 64px);
+  padding-block: clamp(23px, 3.15vw, 45px);
   border-top: 1px solid var(--line);
 }
 
@@ -95,9 +95,7 @@
   word-break: keep-all;
 }
 
-.project-section > div {
-  max-width: 39em;
-}
+.project-section > div { max-width: 42em; }
 
 .project-section p {
   font-size: clamp(16px, 1.25vw, 18px);
@@ -108,6 +106,39 @@
 .project-section p + p {
   margin-top: .85em;
 }
+
+.case-diagram {
+  margin-top: 18px;
+  padding: clamp(12px, 2vw, 22px);
+  background: color-mix(in srgb, var(--paper) 94%, var(--ink));
+  border: 1px solid var(--line);
+}
+.case-diagram figcaption {
+  color: var(--ink);
+  margin-bottom: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.case-diagram :is(ol, dl) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.case-diagram :is(li, dl > div) {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: clamp(8px, 1.6vw, 16px);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.case-diagram :is(strong, dt) { color: var(--blue-ink); font-weight: 600; }
+.case-diagram :is(span, dd) { color: var(--ink); }
 
 .project-page .next-case {
   padding-bottom: 0;
@@ -143,10 +174,6 @@
 }
 
 @media (max-width: 700px) {
-  .project-heading:has(.case-preview) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .project-facts {
     display: grid;
     gap: 10px;

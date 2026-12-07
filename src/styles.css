@@ -609,6 +609,9 @@
   .arrow--down {
     rotate: 90deg;
   }
+  .arrow--up {
+    rotate: -90deg;
+  }
   .arrow--up-right {
     rotate: -45deg;
   }

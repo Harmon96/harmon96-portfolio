@@ -1,5 +1,5 @@
 export const themeNames = {
-  spatial: '3D',
+  spatial: '기본',
   glass: '글래스모피즘',
   clay: '클레이모피즘',
   minimal: '미니멀리즘',
@@ -65,6 +65,10 @@ export function storeThemeDeck(deck: ThemeDeck) {
 }
 
 export function applyTheme(theme: ThemeId, animate: boolean) {
-  document.documentElement.dataset.theme = theme;
+  const { dataset } = document.documentElement;
+  const attribute = theme === 'spatial' ? undefined : theme;
+  if (dataset.theme === attribute) return;
+  if (attribute) dataset.theme = attribute;
+  else delete dataset.theme;
   window.dispatchEvent(new CustomEvent('portfolio:themechange', { detail: { theme, animate } }));
 }

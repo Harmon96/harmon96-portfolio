@@ -1,7 +1,7 @@
 export function Arrow({
   direction = 'right',
 }: {
-  direction?: 'right' | 'up-right' | 'down' | 'left';
+  direction?: 'right' | 'up-right' | 'up' | 'down' | 'left';
 }) {
   return (
     <svg

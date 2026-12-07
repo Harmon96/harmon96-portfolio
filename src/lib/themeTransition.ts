@@ -10,6 +10,8 @@ const pieces = [
   '.about-more', '.exhibition-careers article', '.case-header > :not(h1)', '.case-title-line', '.case-toc',
   '.case-article section > h2', '.case-article section > p', '.flow-diagram figcaption',
   '.flow-steps li', '.flow-detail', '.case-note', '.case-sculpture', '.next-case > a',
+  '.portfolio-identity', '.portfolio-links', '.portfolio-project', '.portfolio-employer',
+  '.project-opening', '.project-heading > .case-preview', '.project-facts', '.project-section h2', '.project-section p',
   '.site-footer > div', '.not-found > *',
 ].join(',');
 
@@ -17,6 +19,7 @@ const readingBlocks = [
   '.case-header h1', '.case-description', '.case-meta', '.case-article h2', '.case-article p',
   '.case-note', '.case-sculpture', '.next-case',
   '.about-heading h2', '.about-story > p', '.about-more', '.exhibition-careers article', '.site-footer',
+  '.portfolio-intro', '.portfolio-project', '.portfolio-employer', '.project-facts', '.project-section h2', '.project-section p',
 ].join(',');
 
 function readingPosition() {
@@ -73,7 +76,7 @@ function entrance(theme: ThemeId, piece: Piece, row: number, compact: boolean): 
   const plate = element.matches('.workspace-plates i');
   const label = element.matches('.workspace-labels button,.workspace-gesture');
   const chrome = element.matches('.wordmark,.header-actions nav');
-  const title = element.matches('.workspace-word,.case-title-line,.about-heading,.not-found h1');
+  const title = element.matches('.workspace-word,.case-title-line,.about-heading,.portfolio-identity,.project-opening,.not-found h1');
   const strength = Number(opacity);
   const end = { opacity: strength, translate: '0 0', rotate: '0deg', scale: '1' };
   const eased = 'cubic-bezier(.16,.75,.25,1)';
