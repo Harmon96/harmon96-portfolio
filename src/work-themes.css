@@ -1,0 +1,48 @@
+html[data-theme]:has(.site-header:not(.workspace-header)) {
+  scroll-padding-top: 82px;
+}
+
+html[data-theme] .portfolio-identity {
+  color: var(--paper);
+  background: var(--blue-ink);
+}
+
+html[data-theme] .portfolio-intro {
+  color: inherit;
+}
+
+html[data-theme] .portfolio-work-jump {
+  border-bottom-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+html[data-theme] .portfolio-work-jump:focus-visible {
+  outline-color: currentColor;
+}
+
+html[data-theme] .portfolio-home :is(h1, h2, h3, h4) {
+  font-family: var(--display-face);
+}
+
+@media (max-width: 560px) {
+  .site-header:not(.workspace-header) .header-actions {
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .site-header:not(.workspace-header) .header-actions nav { gap: 2px; }
+
+  .site-header:not(.workspace-header) .header-actions nav a {
+    padding-inline: 2px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 365px) {
+  .site-header:not(.workspace-header) .wordmark img { display: none; }
+  .site-header:not(.workspace-header) .header-actions nav { gap: 0; }
+}
