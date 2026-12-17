@@ -4,20 +4,18 @@ import { homeWaterIntroKey } from '../src/lib/opening';
 const homeIntro = '고객이 복잡한 일을 화면에서 끝낼 수 있게 순서와 예외를 설계합니다.';
 
 const commerceCases = [
-  ['1688-direct-purchase', '1688 상품 직접구매', 'Zustand'],
+  ['1688-direct-purchase', '1688 직접구매 서비스', 'Zustand'],
   ['delivery-logistics', '배송·물류 신청 서비스', '입고 상태를 확인합니다'],
   ['style-label', '도매 의류 사입 서비스', '2026년 재구축'],
 ] as const;
 
-const loginCase = ['frontend-reliability', '확장 프로그램 응답 지연과 로그인 복구', '5초 안에 응답이 없으면'] as const;
 const singleLineDiagram = ['single-line-diagram', '전력 설비 단선결선도', '라이브러리를 비교해 JointJS'] as const;
 const smartGrid = ['smart-grid', '도시형 스마트 그리드 웹사이트', 'Vue 3와 Pinia'] as const;
-const allCases = [...commerceCases, loginCase, singleLineDiagram, smartGrid] as const;
+const allCases = [...commerceCases, singleLineDiagram, smartGrid] as const;
 const roleKeywords = {
   '1688-direct-purchase': /기획.*개발.*운영/,
   'delivery-logistics': /출고.*이동 규칙/,
   'style-label': /검색|탐색/,
-  'frontend-reliability': /Sentry/,
   'single-line-diagram': /라이브러리 선정/,
   'smart-grid': /차트/,
 };
@@ -34,7 +32,7 @@ test('홈에서 직접 맡은 일과 경력을 읽고 사례를 둘러본다', a
   await expect(page.locator('canvas, [data-theme-toast]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '테마 선택', exact: true })).toBeVisible();
   await expect(page.locator('.portfolio-intro')).toHaveText(homeIntro);
-  await expect(page.getByRole('heading', { name: '1688 상품 직접구매', exact: true })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: '1688 직접구매 서비스', exact: true })).toBeInViewport();
   const work = page.locator('#projects');
   await page.getByRole('link', { name: '주요 작업 보기', exact: true }).click();
   await expect(work.getByRole('heading', { name: '주요 작업', exact: true })).toBeInViewport();
@@ -50,7 +48,7 @@ test('홈에서 직접 맡은 일과 경력을 읽고 사례를 둘러본다', a
   await expect(page.getByRole('main').getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', /^https:\/\/github\.com\/harmon96\/?$/i);
   await expect(page.getByRole('main').getByRole('link', { name: /Velog/ })).toHaveAttribute('href', 'https://velog.io/@harmon/posts');
   await expect(page.locator('main a[href="mailto:jaehyeok1584@gmail.com"]')).toBeVisible();
-  const purchase = work.getByRole('link', { name: '1688 상품 직접구매', exact: true });
+  const purchase = work.getByRole('link', { name: '1688 직접구매 서비스', exact: true });
   await purchase.click();
   await expect(page.locator('#implementation figcaption')).toHaveText('옵션과 수량이 이어지는 두 화면');
   await expect(page.getByRole('main').getByText('Zustand')).toBeVisible();
@@ -182,7 +180,7 @@ test('JavaScript 없이도 홈에서 사례를 읽고 작업 목록으로 돌아
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', homeDescription!);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /portfolio-cover\.jpg\?v=[0-9a-f]{12}$/);
   await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', '프로덕트 개발자 임재혁의 파란색 포트폴리오 표지');
-  await page.locator('#projects').getByRole('link', { name: '1688 상품 직접구매', exact: true }).click();
+  await page.locator('#projects').getByRole('link', { name: '1688 직접구매 서비스', exact: true }).click();
   await page.getByRole('link', { name: '주요 작업으로', exact: true }).press('Enter');
   await expect(page).toHaveURL(new URL('#projects', baseURL).href);
   await page.goto('./playground/');
